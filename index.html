@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Scanner - File Configuration Scanner</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-top: 30px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 25px;
+            border-bottom: 5px solid var(--secondary-color);
+        }
+        
+        .form-section {
+            padding: 30px;
+            background: var(--light-bg);
+        }
+        
+        .result-section {
+            padding: 30px;
+            display: none;
+        }
+        
+        .server-card {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .server-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .file-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .key-item {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin: 5px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        .badge-custom {
+            font-size: 0.8em;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .spinner-container {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .log-container {
+            background: #1a1a1a;
+            color: #00ff00;
+            font-family: monospace;
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .progress {
+            height: 10px;
+            margin: 10px 0;
+        }
+        
+        .scroll-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--secondary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .header, .form-section, .result-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container main-container">
+        <!-- Header -->
+        <div class="header text-center">
+            <h1><i class="bi bi-server"></i> Server Configuration Scanner</h1>
+            <p class="mb-0">Scan server untuk mencari file config.js dan settings.js dengan kata kunci khusus</p>
+        </div>
+
+        <!-- Form Input -->
+        <div class="form-section" id="formSection">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-gear"></i> Parameter Scanner</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="domain" class="form-label">Domain Panel *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-globe"></i></span>
+                                    <input type="text" class="form-control" id="domain" 
+                                           placeholder="https://panel.example.com" required>
+                                </div>
+                                <div class="form-text">Masukkan domain panel Pterodactyl</div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="plta" class="form-label">Application API Key *</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-key"></i></span>
+                                            <input type="password" class="form-control" id="plta" 
+                                                   placeholder="ptla_xxxxxxxxxxxx" required>
+                                        </div>
+                                        <div class="form-text">API Key dari Application API</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="pltc" class="form-label">Client API Key *</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                                            <input type="password" class="form-control" id="pltc" 
+                                                   placeholder="ptlc_xxxxxxxxxxxx" required>
+                                        </div>
+                                        <div class="form-text">API Key dari Client API</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="keywords" class="form-label">Kata Kunci Pencarian</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control" id="keywords" 
+                                           value="dop_v1_,otp_" placeholder="Pisahkan dengan koma">
+                                </div>
+                                <div class="form-text">Kata kunci yang akan dicari dalam file</div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> 
+                                <strong>Informasi:</strong> Scanner akan mencari file config.js, settings.js, config, dan settings di semua server.
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-success btn-lg" onclick="startScan()">
+                                    <i class="bi bi-play-circle"></i> Mulai Scan
+                                </button>
+                                <button class="btn btn-outline-secondary" onclick="toggleTokenVisibility()">
+                                    <i class="bi bi-eye"></i> Tampilkan/Sembunyikan Token
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="spinner-container" id="loadingSpinner">
+            <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h3 class="mt-3">Memindai Server...</h3>
+            <p>Harap tunggu, proses mungkin memakan waktu beberapa menit</p>
+            <div class="progress mt-3">
+                <div id="scanProgress" class="progress-bar progress-bar-striped progress-bar-animated" 
+                     style="width: 0%"></div>
+            </div>
+            <div id="scanStatus" class="mt-2"></div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="result-section" id="resultSection">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3><i class="bi bi-graph-up"></i> Hasil Scan</h3>
+                <button class="btn btn-danger" onclick="resetScanner()">
+                    <i class="bi bi-arrow-clockwise"></i> Scan Baru
+                </button>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="row" id="statisticsRow">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <i class="bi bi-server fs-1"></i>
+                        <div class="stat-number" id="totalServers">0</div>
+                        <div>Total Server</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="bi bi-file-earmark-text fs-1"></i>
+                        <div class="stat-number" id="totalFiles">0</div>
+                        <div>File Ditemukan</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="bi bi-key fs-1"></i>
+                        <div class="stat-number" id="totalKeys">0</div>
+                        <div>Kata Kunci</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="bi bi-check-circle fs-1"></i>
+                        <div class="stat-number" id="completedServers">0</div>
+                        <div>Selesai</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Server Results -->
+            <div id="serverResults"></div>
+            
+            <!-- Log Console -->
+            <div class="mt-4">
+                <h5><i class="bi bi-terminal"></i> Log Console</h5>
+                <div class="log-container" id="logConsole">
+                    <div>> Scanner initialized...</div>
+                </div>
+                <div class="mt-2">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="clearLogs()">
+                        <i class="bi bi-trash"></i> Hapus Log
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="exportLogs()">
+                        <i class="bi bi-download"></i> Export Log
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <div class="scroll-to-top" id="scrollToTop" onclick="scrollToTop()">
+        <i class="bi bi-chevron-up"></i>
+    </div>
+
+    <!-- Modal for File Content -->
+    <div class="modal fade" id="fileContentModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="fileContentTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <pre id="fileContent" style="white-space: pre-wrap; max-height: 500px; overflow-y: auto;"></pre>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-primary" onclick="copyFileContent()">
+                        <i class="bi bi-clipboard"></i> Salin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
